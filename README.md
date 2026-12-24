@@ -1,25 +1,16 @@
-# Dingus Media — Portfolio Site
+# Dexo + Dingus portfolio
 
-Static site, no build step, no framework. Three files matter:
+Static site, no build step.
 
-- `index.html` — page structure, header copy. You'll rarely touch this.
-- `style.css` — visual design. You'll rarely touch this either.
-- `clips.js` — **the file you edit** to add/remove/reorder clips. Fully
-  commented with step-by-step instructions inline.
+- `clips.js`: the file to edit to add, remove or reorder work. Instructions are inside.
+- `index.html`: all the words, and the two YouTube links. Colours are at the top of `style.css`.
+- `/#posts`, `/#type`, `/#long`, `/#dexo`, `/#dingus` and `/#covers` on the end of the link jump to that part.
+- `previews/`: short silent clips that play on the page. `hero1` to `hero3` are the opening. `videos/`: the full reels, with sound.
+- `posts/`: the magazine and textured posts, and the reel covers. `textures.jpg` is the hello world sheet with the rows spaced to fit 4:5.
+- With a mouse, dexo, dingus and long form play on hover, and client work always plays the one under the mouse. On a phone they play when they're on screen. Videos play even if "Animation effects" is off in Windows.
+- `edit/`: only `share.jpg` (the link preview picture) is used. The rest is from the old opening.
 
-Videos live in `videos/<section>/`, poster thumbnails in `posters/<section>/`.
-`clips.js` just points at filenames in those folders.
-
-## Adding a clip (short version)
-
-1. Compress the export (see the command in `clips.js`) — never drop a raw
-   Premiere/CapCut export straight in, they're 10-20x too big for the web.
-2. Drop the compressed `.mp4` in `videos/<section>/`.
-3. Optionally grab a poster frame (command also in `clips.js`) into
-   `posters/<section>/`.
-4. Add one entry to the matching array in `clips.js`.
-
-No HTML editing required for any of that.
+Don't move or rename anything in `videos/`. My CVs link to those files.
 
 ## Deploying (GitHub Pages, free)
 
@@ -38,13 +29,3 @@ Then in the repo's GitHub Settings → Pages, set the source to the `main`
 branch, root folder. It'll be live at
 `https://<your-username>.github.io/<repo-name>/` a minute or two later.
 
-## Known gaps to fix later
-
-- **Podcast Edits is empty.** The only podcast source file on hand
-  (`podcasts/founder podcast (1).mp4` in the raw footage folder) is a
-  corrupted partial transfer — it won't decode past a few seconds. Re-pull it
-  from wherever the original recording lives, then follow "Adding a clip"
-  above.
-- Clip durations in `clips.js` are read off the source files at the time this
-  was built — if you re-cut or trim a clip, update the `duration` label to
-  match.

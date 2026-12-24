@@ -1,35 +1,120 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Dingus Media — Portfolio</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dexo + Dingus | video editing</title>
+<meta name="description" content="You film. I cut. Reels, shorts, podcasts, YouTube videos and posts.">
+<meta property="og:title" content="Dexo + Dingus">
+<meta property="og:description" content="You film. I cut. Reels, shorts, podcasts, YouTube videos and posts.">
+<meta property="og:image" content="https://itsdaniel-exe.github.io/dingus-media-portfolio/edit/share.jpg">
+<meta name="theme-color" content="#0b0b0d">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%230b0b0d'/><path d='M9 6h7a10 10 0 0 1 0 20H9z' fill='%23ff5a36'/></svg>">
+<link rel="preload" href="fonts/intertight.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-<div class="ruler"></div>
-
-<header>
-  <p class="eyebrow"><span class="dot"></span>Now booking retainer clients</p>
-  <h1>Dingus Media</h1>
-  <p class="pitch">I edit short-form clips, review cuts, and highlight reels — fast turnaround, cut for retention. Looking for 1–2 recurring clients a week, not one-off gigs.</p>
-  <div class="contact">
-    <a href="https://instagram.com/dingus.media" target="_blank" rel="noopener">instagram.com/dingus.media</a>
-    <a href="mailto:dingus12369@gmail.com">dingus12369@gmail.com</a>
-  </div>
+<header class="bar">
+  <a class="mark" href="#top" aria-label="Dexo and Dingus"><span class="dexo">dexo</span><i>+</i><span>dingus</span></a>
+  <a class="btn" href="#contact">DM me</a>
 </header>
 
-<main id="main">
+<main id="top">
+
+<section class="hero">
+  <div class="copy">
+    <h1 class="cap"><span class="w">you</span> <span class="w">film.</span><br><span class="w">i</span> <span class="w">cut.</span></h1>
+    <p>Reels, shorts, podcasts, YouTube videos and posts.</p>
+  </div>
+  <div class="cards">
+    <video src="previews/hero1.mp4" poster="previews/hero1.jpg" muted loop playsinline aria-label="People talking to camera, edited"></video>
+    <img src="posts/fanta.jpg" alt="Magazine style post about a new Fanta">
+    <video src="previews/hero3.mp4" poster="previews/hero3.jpg" muted loop playsinline aria-label="Motion graphics"></video>
+    <img src="posts/gta.jpg" alt="GTA 6 post with textured lettering">
+    <video src="previews/hero2.mp4" poster="previews/hero2.jpg" muted loop playsinline aria-label="Football and festival edits"></video>
+  </div>
+</section>
+
+<section class="row" id="clients">
+  <div class="copy">
+    <h2 class="cap">client work.</h2>
+    <p>Film stories, comics, football and one reggae festival.</p>
+  </div>
+  <div class="strip" data-work="clients"></div>
+</section>
+
+<section class="row mag" id="posts">
+  <div class="copy">
+    <h2 class="cap">magazine posts.</h2>
+    <p>One big picture, a few cutouts and a headline you can read from across the room.</p>
+  </div>
+  <div class="spread">
+    <button data-img="posts/fanta.jpg" aria-label="See the Fanta post bigger"><img src="posts/fanta.jpg" alt="Fanta drops new Ghost Face punch in Canada" loading="lazy"></button>
+    <button data-img="posts/porsche.jpg" aria-label="See the Porsche post bigger"><img src="posts/porsche.jpg" alt="Porsche just made a manual GT3 convertible" loading="lazy"></button>
+  </div>
+</section>
+
+<section class="row mag dark" id="type">
+  <div class="copy">
+    <h2 class="cap">textured fonts.</h2>
+    <p>Headlines with marble, paint or paper inside the letters.</p>
+  </div>
+  <div class="spread">
+    <button data-img="posts/gta.jpg" aria-label="See the GTA 6 post bigger"><img src="posts/gta.jpg" alt="Why GTA 6 could paralyze the entire planet for 24 hours, in green marble lettering" loading="lazy"></button>
+    <button data-img="posts/textures.jpg" aria-label="See the textures bigger"><img src="posts/textures.jpg" alt="Hello world in twelve different textures" loading="lazy"></button>
+  </div>
+</section>
+
+<section class="long" id="long">
+  <div class="copy">
+    <h2 class="cap">long form.</h2>
+    <p>An hour-long podcast shot on three cameras, and game reviews for Gilly Games on YouTube.</p>
+  </div>
+  <div class="wide">
+    <div class="pod" data-hover><video src="previews/podcast.mp4" poster="previews/podcast.jpg" muted loop playsinline preload="none" aria-label="Podcast episode, cutting between three cameras"></video></div>
+    <button data-yt="tHB-rA8PCsg" data-start="60" aria-label="Watch the Crimson Desert review"><img src="previews/yt-tHB-rA8PCsg.jpg" alt="" loading="lazy"></button>
+    <button data-yt="zPL6jx2FoZw" data-start="60" aria-label="Watch the Mouse: P.I. for Hire review"><img src="previews/yt-zPL6jx2FoZw.jpg" alt="" loading="lazy"></button>
+  </div>
+</section>
+
+<section class="row" id="dexo">
+  <div class="copy">
+    <h2 class="cap"><span class="dexo">dexo</span></h2>
+    <p>One of my own pages. Reels about making better reels.</p>
+  </div>
+  <div class="strip" data-work="dexo"></div>
+</section>
+
+<section class="row" id="dingus">
+  <div class="copy">
+    <h2 class="cap">dingus</h2>
+    <p>My other page. This is where the weird ideas go.</p>
+  </div>
+  <div class="strip" data-work="dingus"></div>
+</section>
+
+<section class="row" id="covers">
+  <div class="copy">
+    <h2 class="cap">covers too.</h2>
+    <p>Reel covers from both my pages.</p>
+  </div>
+  <div class="deck"></div>
+</section>
+
+<section class="end" id="contact">
+  <div class="ask">
+    <h2 class="cap">want me to edit yours?</h2>
+    <p>DM me on either page, or email <a href="mailto:dingus12369@gmail.com">dingus12369@gmail.com</a>.</p>
+  </div>
+  <a class="door dexo-door" href="https://instagram.com/dexo.media.house" target="_blank" rel="noopener"><b class="dexo">dexo</b><span>@dexo.media.house</span></a>
+  <a class="door dingus-door" href="https://instagram.com/dingus.media" target="_blank" rel="noopener"><b>dingus</b><span>@dingus.media</span></a>
+</section>
+
 </main>
 
-<footer>
-  <span>DINGUS MEDIA</span>
-  <span id="year"></span>
-</footer>
+<dialog id="player"><button aria-label="Close">Close</button><div></div></dialog>
 
-<script>document.getElementById('year').textContent = new Date().getFullYear();</script>
 <script src="clips.js"></script>
 <script src="site.js"></script>
 </body>
