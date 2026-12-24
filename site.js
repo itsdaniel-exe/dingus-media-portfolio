@@ -13,14 +13,14 @@ for (const [id, clips] of Object.entries(WORK)) {
   for (const c of clips) {
     const card = document.createElement('div');
     if (id !== 'clients') card.dataset.hover = '';
-    card.innerHTML = `<video src="previews/${c.loop}.mp4" poster="previews/${c.loop}.jpg" muted loop playsinline preload="none" aria-label="${c.title}"></video>` +
+    card.innerHTML = `<video src="previews/${c.loop}.mp4" data-still="previews/${c.loop}.jpg" muted loop playsinline preload="none" aria-label="${c.title}"></video>` +
       (c.full ? `<button class="snd" aria-label="${c.title}, watch with sound"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/></svg></button>` : '');
     if (c.full) card.lastChild.onclick = () => open(`<video src="${c.full}" controls autoplay playsinline></video>`, false);
     strip.append(card);
   }
 }
 const deck = $('.deck');
-deck.innerHTML = Array.from({ length: COVERS }, (_, i) => `<button style="--i:${i - (COVERS - 1) / 2}" data-img="posts/cover-${i + 1}.jpg" aria-label="See cover ${i + 1} bigger"><img src="posts/cover-${i + 1}.jpg" alt="" loading="lazy"></button>`).join('');
+deck.innerHTML = Array.from({ length: COVERS }, (_, i) => `<button style="--i:${i - (COVERS - 1) / 2}" data-img="posts/cover-${i + 1}-big.jpg" aria-label="See cover ${i + 1} bigger"><img src="posts/cover-${i + 1}.jpg" alt="" loading="lazy"></button>`).join('');
 
 document.querySelectorAll('[data-img]').forEach(b => { b.onclick = () => open(`<img src="${b.dataset.img}" alt="">`, false); });
 document.querySelectorAll('[data-yt]').forEach(b => {
@@ -76,12 +76,25 @@ document.querySelectorAll('.strip').forEach(box => {
   ends();
 });
 
-/* ---------- only what's on screen plays, three at most ---------- */
+/* the stills load a screen before you get to them. A whole section at once, so the cards off to the side are ready too */
+const near = new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting) return;
+  near.unobserve(e.target);
+  e.target.querySelectorAll('[data-still]').forEach(v => { v.poster = v.dataset.still; });
+}), { rootMargin: '100% 0px' });
+document.querySelectorAll('main > section').forEach(s => near.observe(s));
+
+/* ---------- only what's on screen plays, three at most, once the words and pictures are in.
+   In the opening, the cards round the back wait their turn ---------- */
 const loops = [...document.querySelectorAll('main video')].filter(v => !(mouse && v.closest('[data-hover]'))), seen = new Map();
 let over; // the one under the mouse always gets to play
+let ready = false;
+const begin = () => { ready = true; playback(); };
+addEventListener('load', begin);
+setTimeout(begin, 4000); // so one stuck picture can't hold up the videos
 function playback() {
   const middle = v => { const r = v.getBoundingClientRect(); return Math.abs(r.top + r.height / 2 - innerHeight / 2); };
-  const live = player.open ? [] : loops.filter(v => seen.get(v) >= .5).sort((a, b) => (b === over) - (a === over) || middle(a) - middle(b)).slice(0, 3);
+  const live = player.open || !ready ? [] : loops.filter(v => seen.get(v) >= .5 && Math.abs(v.dataset.at ?? 0) < 2).sort((a, b) => (b === over) - (a === over) || middle(a) - middle(b)).slice(0, 3);
   loops.forEach(v => live.includes(v) ? v.paused && v.play().catch(() => {}) : v.pause());
 }
 const watch = new IntersectionObserver(es => { es.forEach(e => seen.set(e.target, e.intersectionRatio)); playback(); }, { threshold: [0, .25, .5, .75, 1] });
@@ -121,7 +134,7 @@ const ring = [...document.querySelectorAll('.cards > *')];
 let turn = 0;
 const place = () => ring.forEach((c, i) => { const d = (i - turn + ring.length) % ring.length; c.dataset.at = d > 2 ? d - ring.length : d; });
 place();
-setInterval(() => { turn = (turn + 1) % ring.length; place(); }, 2800);
+setInterval(() => { turn = (turn + 1) % ring.length; place(); playback(); }, 2800);
 
 /* ---------- sound effects. Browsers keep a page silent until the first click or key press ---------- */
 const SFX = {}, mute = $('.mute');

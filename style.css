@@ -56,8 +56,10 @@ section,.ask,.door{position:relative;isolation:isolate}
 .cards>*{--x:0;--y:0;--z:0;--s:1;position:absolute;left:50%;bottom:0;width:var(--w);aspect-ratio:9/16;margin-left:calc(var(--w)/-2);object-fit:cover;border-radius:18px;background:#1b1b1f;box-shadow:0 0 0 1px #ffffff24,0 24px 60px #000c;transform-origin:50% 100%;transform:translate3d(calc(var(--w)*var(--x)),calc(var(--w)*var(--y)),calc(var(--z)*1px)) scale(var(--s));transition:transform 1s cubic-bezier(.6,0,.2,1),filter 1s,opacity .7s}
 .cards img{aspect-ratio:4/5;width:calc(var(--w)*1.22);margin-left:calc(var(--w)*-.61)}
 /* where each one is on the way round. The z only decides who is in front */
-.cards [data-at="1"],.cards [data-at="2"]{--x:.98;--y:-.72;--z:-1;--s:.88;filter:brightness(.85)}
-.cards [data-at="-1"],.cards [data-at="-2"]{--x:-.98;--y:-.72;--z:-1;--s:.88;filter:brightness(.85)}
+.cards [data-at="1"],.cards [data-at="2"]{--x:1.03;--y:-.72;--z:-1;--s:.88;filter:brightness(.85)}
+.cards [data-at="-1"],.cards [data-at="-2"]{--x:-1.03;--y:-.72;--z:-1;--s:.88;filter:brightness(.85)}
+/* posts are wider, so at the side they shrink a bit more. Otherwise the front card covers the ends of their headlines */
+.cards img[data-at="1"],.cards img[data-at="-1"]{--s:.81}
 /* these two are round the back, out of sight */
 .cards [data-at="2"],.cards [data-at="-2"]{--x:0;--y:-.9;--z:-2;--s:.7;opacity:0}
 
@@ -153,12 +155,16 @@ dialog.yt{overflow:visible}
   .hero{--w:min(33vw,calc((74svh - 190px)/2.35));grid-template-columns:minmax(0,1fr);align-content:space-evenly;gap:20px;padding:76px 16px 24px}
   .hero h1{font-size:min(20vw,13svh)}
   .hero p{margin-top:14px;font-size:clamp(17px,2.6vw,24px)}
+  /* the words run the full width here, so the top half is the dark part */
+  .hero .wall::after{background:linear-gradient(#0b0b0d00 82%,#0b0b0d),linear-gradient(#0b0b0dbb 0 46%,#0b0b0d33 66%),#0b0b0d94}
 }
 @media(max-width:700px){
   .row{padding-right:0}
   .copy{margin-right:var(--pad)}
   .strip{--n:1.45;gap:12px;padding-right:var(--pad)}
   .mag,#covers{padding-right:var(--pad)}
+  .spread{--p:min(43vw,420px)}
+  .spread button:last-child{margin-left:4vw}
   .mag .copy,#covers .copy,.hero .copy,.long .copy{margin-right:0}
   .arrows{display:none}
   .wide{grid-template-columns:1fr 1fr;gap:10px}

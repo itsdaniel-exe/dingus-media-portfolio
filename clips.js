@@ -5,7 +5,7 @@
 //   full   optional: the whole video, opens with sound. Leave it out if it has a song or film audio in it.
 //
 // Make a loop and its still. The first frame is the thumbnail, so start it on the best one:
-//   ffmpeg -ss 0 -t 12 -i full.mp4 -an -vf "scale=720:-2,fps=30" -crf 25 -pix_fmt yuv420p -movflags +faststart previews/NAME.mp4
+//   ffmpeg -ss 0 -t 12 -i original.mp4 -an -vf "scale=720:-2,fps=30" -crf 26 -maxrate 1600k -bufsize 2400k -pix_fmt yuv420p -movflags +faststart previews/NAME.mp4
 //   ffmpeg -i previews/NAME.mp4 -frames:v 1 previews/NAME.jpg
 //
 // Don't move anything in videos/. My CVs link to those files.
@@ -34,5 +34,5 @@ const WORK = {
   ],
 };
 
-// posts/cover-1.jpg to cover-7.jpg
+// posts/cover-1.jpg to cover-7.jpg in the row, cover-1-big.jpg and so on when one is opened
 const COVERS = 7;

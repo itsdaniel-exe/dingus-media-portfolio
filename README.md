@@ -5,12 +5,12 @@ Static site, no build step.
 - `clips.js`: the file to edit to add, remove or reorder work. Instructions are inside.
 - `index.html`: all the words, and the two YouTube links. Colours are at the top of `style.css`.
 - `/#posts`, `/#type`, `/#long`, `/#dexo`, `/#dingus` and `/#covers` on the end of the link jump to that part.
-- `previews/`: short silent clips that play on the page. `hero1` to `hero3` are the opening. `videos/`: the full reels, with sound.
-- `posts/`: the magazine and textured posts, and the reel covers. `textures.jpg` is the hello world sheet with the rows spaced to fit 4:5.
+- `previews/`: short silent clips that play on the page. `hero1` to `hero3` are the opening. `videos/`: the full reels, with sound, at 1080. Always cut both straight from the original export, never from a file in here, or they go soft. Hooks and safe zones have the songs taken out.
+- `posts/`: the magazine and textured posts, and the reel covers. `textures.jpg` is the hello world sheet with the rows spaced to fit 4:5. `cover-N-big.jpg` is what opens when you click a cover.
 - With a mouse, dexo, dingus and long form play on hover, and client work always plays the one under the mouse. On a phone they play when they're on screen. Videos play even if "Animation effects" is off in Windows.
 - `sfx/`: the hover, select and arrow sounds, cut from my Pixabay click, pop and whoosh. Volumes are in `site.js`.
 - `wall/`: 23 small stills for the walls behind the opening, dexo, dingus and the two doors. `data-pics` in `index.html` says which ones. The giant words behind the other sections are `data-words`.
-- `edit/`: only `share.jpg` (the link preview picture) is used. The rest is from the old opening.
+- `edit/`: only `share-2.jpg` (the link preview picture) is used. Give it a new number when it changes, because Instagram and WhatsApp remember the old one. The rest is from the old opening.
 
 Don't move or rename anything in `videos/`. My CVs link to those files.
 
