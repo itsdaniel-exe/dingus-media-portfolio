@@ -100,12 +100,81 @@ player.querySelector('button').onclick = () => player.close();
 player.onclick = e => { if (e.target === player) player.close(); };
 player.onclose = () => { stage.innerHTML = ''; playback(); };
 
+/* the walls: nine columns of four. Each column is there twice so the drift never shows a gap. data-pics says which wall/ pictures */
+document.querySelectorAll('.wall').forEach(w => {
+  const pics = w.dataset.pics === '1-23' ? Array.from({ length: 23 }, (_, i) => i + 1) : w.dataset.pics.split(',');
+  w.innerHTML = '<div>' + [0, 1, 2, 3, 4, 5, 6, 7, 8].map(c => '<span>' + [0, 1, 2, 3, 0, 1, 2, 3].map(n => `<img src="wall/${pics[(c * 4 + n) * 5 % pics.length]}.jpg" alt="">`).join('') + '</span>').join('') + '</div>';
+});
+
+/* the giant words: rows of the same text, twice as long as needed so the slide never shows a gap */
+document.querySelectorAll('.words').forEach(w => {
+  const rows = w.dataset.words.split('|');
+  w.innerHTML = '<div>' + Array.from({ length: 10 }, (_, i) => `<span>${(rows[i % rows.length] + ' ').repeat(6)}</span>`).join('') + '</div>';
+});
+
+/* both only move while they're on screen */
+const moving = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('still', !e.isIntersecting)));
+document.querySelectorAll('.wall, .words').forEach(e => moving.observe(e));
+
 /* the opening goes round, one card at a time. This runs with "Animation effects" off too */
 const ring = [...document.querySelectorAll('.cards > *')];
 let turn = 0;
 const place = () => ring.forEach((c, i) => { const d = (i - turn + ring.length) % ring.length; c.dataset.at = d > 2 ? d - ring.length : d; });
 place();
 setInterval(() => { turn = (turn + 1) % ring.length; place(); }, 2800);
+
+/* ---------- sound effects. Browsers keep a page silent until the first click or key press ---------- */
+const SFX = {}, mute = $('.mute');
+let ctx, soundOn = true, lastTick = 0;
+try { soundOn = localStorage.sfx !== 'off'; } catch {}
+const files = Promise.all(['tick', 'pop', 'swish'].map(async n => [n, await (await fetch(`sfx/${n}.wav`)).arrayBuffer()])).catch(() => []);
+async function wake() {
+  if (ctx) return;
+  ctx = new AudioContext({ latencyHint: 'interactive' });
+  for (const [n, data] of await files) SFX[n] = await ctx.decodeAudioData(data);
+}
+// a tiny random change in pitch stops repeats sounding like a machine
+function sound(name, volume, rate = 1) {
+  if (!soundOn || !SFX[name] || ctx.state !== 'running') return;
+  const s = ctx.createBufferSource(), g = ctx.createGain();
+  s.buffer = SFX[name];
+  s.playbackRate.value = rate * (.97 + Math.random() * .06);
+  g.gain.value = volume;
+  s.connect(g).connect(ctx.destination);
+  s.start();
+}
+const TOUCHY = 'a, button, .strip > div, .pod';
+if (mouse) document.addEventListener('pointerover', e => {
+  const el = e.target.closest(TOUCHY), card = el?.closest('.strip > div') || el;
+  if (!el || card.contains(e.relatedTarget)) return;
+  sound('tick', .22, 1 + [...card.parentElement.children].indexOf(card) * .07); // goes up a little along a row
+});
+const clicked = e => {
+  const el = e.target.closest('a, button');
+  if (!el || el === mute) return;
+  if (el.closest('.arrows')) sound('swish', .3);
+  else if (!el.closest('dialog')) sound('pop', .4);
+};
+document.addEventListener('click', async e => { await wake(); clicked(e); }, true);
+document.addEventListener('keydown', wake, { once: true });
+player.addEventListener('close', () => sound('pop', .3, .72));
+// scrolling clicks past like a wheel, one notch every 110 pixels
+let notch = 0;
+addEventListener('scroll', () => {
+  const n = Math.round(scrollY / 110), now = performance.now();
+  if (n === notch) return;
+  notch = n;
+  if (now - lastTick > 45) { lastTick = now; sound('tick', .09, .8); }
+}, { passive: true });
+const showMute = () => mute.setAttribute('aria-pressed', soundOn);
+mute.onclick = async () => {
+  soundOn = !soundOn;
+  try { localStorage.sfx = soundOn ? 'on' : 'off'; } catch {}
+  showMute();
+  await wake();
+  sound('pop', .4);
+};
+showMute();
 
 /* the headline lights up word by word, like a caption */
 const words = document.querySelectorAll('h1 .w');

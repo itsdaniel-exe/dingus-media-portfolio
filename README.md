@@ -8,6 +8,8 @@ Static site, no build step.
 - `previews/`: short silent clips that play on the page. `hero1` to `hero3` are the opening. `videos/`: the full reels, with sound.
 - `posts/`: the magazine and textured posts, and the reel covers. `textures.jpg` is the hello world sheet with the rows spaced to fit 4:5.
 - With a mouse, dexo, dingus and long form play on hover, and client work always plays the one under the mouse. On a phone they play when they're on screen. Videos play even if "Animation effects" is off in Windows.
+- `sfx/`: the hover, select and arrow sounds, cut from my Pixabay click, pop and whoosh. Volumes are in `site.js`.
+- `wall/`: 23 small stills for the walls behind the opening, dexo, dingus and the two doors. `data-pics` in `index.html` says which ones. The giant words behind the other sections are `data-words`.
 - `edit/`: only `share.jpg` (the link preview picture) is used. The rest is from the old opening.
 
 Don't move or rename anything in `videos/`. My CVs link to those files.
