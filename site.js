@@ -28,16 +28,18 @@ document.querySelectorAll('[data-yt]').forEach(b => {
 });
 
 /* With a mouse, hovering a YouTube one shows it playing, silent. YouTube is slow to start and covers the first few seconds
-   with its own buttons, so both play out of sight while long form is close and a hover only reveals them */
+   with its own buttons, so both play out of sight while long form is on screen and a hover only reveals them.
+   Loading them stops the page for a moment, so that waits until you've stopped scrolling */
 if (mouse) {
   const long = $('#long'), tubes = []; // only the ones that are ready. A command before that breaks the player
-  let close = false;
+  let close = false, made = false;
   const tell = (f, func, ...args) => f.contentWindow.postMessage(JSON.stringify({ event: 'command', func, args, id: 1, channel: 'widget' }), '*');
   const run = () => tubes.forEach(f => tell(f, close ? 'playVideo' : 'pauseVideo'));
-  new IntersectionObserver(([e]) => { close = e.isIntersecting; run(); }, { rootMargin: '100% 0px' }).observe(long);
-  new IntersectionObserver(([e], io) => {
-    if (!e.isIntersecting) return;
-    io.disconnect();
+  new IntersectionObserver(([e]) => { close = e.isIntersecting; run(); load(); }).observe(long);
+  const load = () => {
+    if (made || !close) return;
+    if (scrolling) return setTimeout(load, 150);
+    made = true;
     document.querySelectorAll('[data-yt]').forEach(b => {
       const f = document.createElement('iframe');
       f.src = `https://www.youtube-nocookie.com/embed/${b.dataset.yt}?autoplay=1&mute=1&controls=0&start=${b.dataset.start}&playsinline=1&enablejsapi=1&origin=${location.origin}`;
@@ -52,7 +54,7 @@ if (mouse) {
       });
       b.append(f);
     });
-  }, { rootMargin: '150% 0px' }).observe(long);
+  };
 }
 
 /* ---------- arrows move a row by one card ---------- */
@@ -85,8 +87,14 @@ const near = new IntersectionObserver(es => es.forEach(e => {
 document.querySelectorAll('main > section').forEach(s => near.observe(s));
 
 /* ---------- only what's on screen plays, three at most, once the words and pictures are in.
-   In the opening, the cards round the back wait their turn ---------- */
-const loops = [...document.querySelectorAll('main video')].filter(v => !(mouse && v.closest('[data-hover]'))), seen = new Map();
+   In the opening, the cards round the back wait their turn.
+   Starting a video stops the page for a moment, so nothing starts until you've stopped scrolling ---------- */
+const hover = v => mouse && v.closest('[data-hover]'), all = [...document.querySelectorAll('main video')], loops = all.filter(v => !hover(v)), seen = new Map();
+let scrolling = 0;
+addEventListener('scroll', () => {
+  clearTimeout(scrolling);
+  scrolling = setTimeout(() => { scrolling = 0; playback(); }, 120);
+}, { passive: true });
 let over; // the one under the mouse always gets to play
 let ready = false;
 const begin = () => { ready = true; playback(); };
@@ -95,11 +103,13 @@ setTimeout(begin, 4000); // so one stuck picture can't hold up the videos
 function playback() {
   const middle = v => { const r = v.getBoundingClientRect(); return Math.abs(r.top + r.height / 2 - innerHeight / 2); };
   const live = player.open || !ready ? [] : loops.filter(v => seen.get(v) >= .5 && Math.abs(v.dataset.at ?? 0) < 2).sort((a, b) => (b === over) - (a === over) || middle(a) - middle(b)).slice(0, 3);
-  loops.forEach(v => live.includes(v) ? v.paused && v.play().catch(() => {}) : v.pause());
+  loops.forEach(v => { if (!live.includes(v)) v.pause(); else if (v.paused && !scrolling) v.play().catch(() => {}); });
+  // the ones that wait for a hover get ready, so they move as soon as the mouse lands
+  if (ready && !scrolling) all.forEach(v => { if (hover(v) && seen.get(v) >= .5) v.preload = 'auto'; });
 }
 const watch = new IntersectionObserver(es => { es.forEach(e => seen.set(e.target, e.intersectionRatio)); playback(); }, { threshold: [0, .25, .5, .75, 1] });
+all.forEach(v => watch.observe(v));
 loops.forEach(v => {
-  watch.observe(v);
   (v.closest('.strip > *') || v).addEventListener('mouseenter', () => { over = v; playback(); });
 });
 
