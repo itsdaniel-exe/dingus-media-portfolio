@@ -4,7 +4,7 @@ Static site, no build step.
 
 - `clips.js`: the file to edit to add, remove or reorder work. Instructions are inside.
 - `index.html`: all the words, and the two YouTube links. Colours are at the top of `style.css`.
-- `/#posts`, `/#type`, `/#long`, `/#dexo`, `/#dingus` and `/#covers` on the end of the link jump to that part.
+- `/#posts`, `/#type`, `/#long`, `/#styles`, `/#dexo`, `/#dingus` and `/#covers` on the end of the link jump to that part.
 - `previews/`: short silent clips that play on the page. `hero1` to `hero3` are the opening. `videos/`: the full reels, with sound, at 1080. Always cut both straight from the original export, never from a file in here, or they go soft. Hooks and safe zones have the songs taken out.
 - `posts/`: the magazine and textured posts, and the reel covers. `textures.jpg` is the hello world sheet with the rows spaced to fit 4:5. `cover-N-big.jpg` is what opens when you click a cover.
 - With a mouse, every clip below the opening plays when you hover it. On a phone they play when they're on screen. In the opening only the front card plays. Videos play even if "Animation effects" is off in Windows.

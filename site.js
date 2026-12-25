@@ -193,7 +193,7 @@ function sound(name, volume, rate = 1) {
   s.connect(g).connect(ctx.destination);
   s.start();
 }
-const TOUCHY = 'a, button, .strip > div, .pod';
+const TOUCHY = 'a, button, [data-hover]';
 if (mouse) document.addEventListener('pointerover', e => {
   const el = e.target.closest(TOUCHY), card = el?.closest('.strip > div') || el;
   if (!el || card.contains(e.relatedTarget)) return;

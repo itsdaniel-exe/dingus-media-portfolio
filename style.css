@@ -98,20 +98,25 @@ section,.ask,.door{position:relative;isolation:isolate}
 /* ---------- the two kinds of post ---------- */
 .mag{background:var(--cream);color:var(--ink);grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);overflow:hidden}
 .spread{display:flex;justify-content:center;align-items:center;--p:min(26vw,calc(100svh*.6))}
-.spread button{flex:none;width:var(--p);transition:transform .25s}
-.spread button:first-child{transform:rotate(-4deg)}
+.spread>*{flex:none;width:var(--p);transition:transform .25s}
+.spread :is(button,div):first-child{transform:rotate(-4deg)}
 /* the porsche file is only 540 wide, so it stays small */
 .spread button:last-child{width:min(calc(var(--p)*.88),440px);margin-left:1.6vw;transform:translateY(7%) rotate(5deg)}
-.spread button:hover,.spread button:focus-visible{transform:rotate(0) scale(1.03);z-index:1}
-.spread img{display:block;width:100%;aspect-ratio:4/5;border-radius:12px}
+.spread img,.spread video{display:block;width:100%;aspect-ratio:4/5;border-radius:12px}
+/* a square video and a tall one */
+.spread div video{aspect-ratio:1}
+.spread div:last-child{width:calc(var(--p)*.77);margin-left:1.6vw;transform:rotate(4deg)}
+.spread div:last-child video{aspect-ratio:9/16}
+@media(min-width:961px){#styles .spread{--p:min(26vw,52svh)}}
+.spread button:hover,.spread button:focus-visible,.spread div:hover{transform:rotate(0) scale(1.03);z-index:1}
 .spread img{box-shadow:0 18px 50px #0b0b0d55}
 /* magazine posts is the mirror of textured fonts. On a phone the words stay on top */
 @media(min-width:961px){
-  #posts{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
-  #posts .copy{order:1}
+  #posts,#styles{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
+  #posts .copy,#styles .copy{order:1}
 }
 .dark{background:#1d1d22;color:var(--cream)}
-.dark .spread img{box-shadow:0 0 0 1px #ffffff1f,0 18px 50px #000a}
+.dark .spread :is(img,video){box-shadow:0 0 0 1px #ffffff1f,0 18px 50px #000a}
 .dark .spread button:last-child{width:calc(var(--p)*.88)}
 
 /* ---------- covers, held like a hand of cards ---------- */
@@ -164,7 +169,7 @@ dialog.yt{overflow:visible}
   .strip{--n:1.45;gap:12px;padding-right:var(--pad)}
   .mag,#covers{padding-right:var(--pad)}
   .spread{--p:min(43vw,420px)}
-  .spread button:last-child{margin-left:4vw}
+  .spread :is(button,div):last-child{margin-left:4vw}
   .mag .copy,#covers .copy,.hero .copy,.long .copy{margin-right:0}
   .arrows{display:none}
   .wide{grid-template-columns:1fr 1fr;gap:10px}
