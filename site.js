@@ -1,7 +1,7 @@
 const $ = s => document.querySelector(s);
-// "Animation effects" off in Windows sets this, and plenty of people have it off. It only stops the sliding, never the videos
+// "Animation effects" off in Windows sets this, and plenty of people have it off. Here it only stops the headline lighting up word by word
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-// with a mouse, dexo, dingus and long form wait for a hover. Phones can't hover, so there everything plays on screen
+// with a mouse, every clip below the opening waits for a hover. Phones can't hover, so there everything plays on screen
 const mouse = matchMedia('(hover:hover) and (pointer:fine)').matches;
 const player = $('#player'), stage = player.querySelector('div');
 
@@ -12,7 +12,7 @@ for (const [id, clips] of Object.entries(WORK)) {
   const strip = $(`[data-work=${id}]`);
   for (const c of clips) {
     const card = document.createElement('div');
-    if (id !== 'clients') card.dataset.hover = '';
+    card.dataset.hover = '';
     card.innerHTML = `<video src="previews/${c.loop}.mp4" data-still="previews/${c.loop}.jpg" muted loop playsinline preload="none" aria-label="${c.title}"></video>` +
       (c.full ? `<button class="snd" aria-label="${c.title}, watch with sound"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/></svg></button>` : '');
     if (c.full) card.lastChild.onclick = () => open(`<video src="${c.full}" controls autoplay playsinline></video>`, false);
@@ -28,33 +28,47 @@ document.querySelectorAll('[data-yt]').forEach(b => {
 });
 
 /* With a mouse, hovering a YouTube one shows it playing, silent. YouTube is slow to start and covers the first few seconds
-   with its own buttons, so both play out of sight while long form is on screen and a hover only reveals them.
-   Loading them stops the page for a moment, so that waits until you've stopped scrolling */
+   with its own buttons, so they play out of sight and a hover only reveals them. They're heavy, so they load one at a time
+   once the page has settled, and stop while another clip plays or long form is off screen */
+let tubes = () => {}; // playback() calls this whenever something changes
 if (mouse) {
-  const long = $('#long'), tubes = []; // only the ones that are ready. A command before that breaks the player
-  let close = false, made = false;
-  const tell = (f, func, ...args) => f.contentWindow.postMessage(JSON.stringify({ event: 'command', func, args, id: 1, channel: 'widget' }), '*');
-  const run = () => tubes.forEach(f => tell(f, close ? 'playVideo' : 'pauseVideo'));
-  new IntersectionObserver(([e]) => { close = e.isIntersecting; run(); load(); }).observe(long);
-  const load = () => {
-    if (made || !close) return;
-    if (scrolling) return setTimeout(load, 150);
-    made = true;
-    document.querySelectorAll('[data-yt]').forEach(b => {
-      const f = document.createElement('iframe');
-      f.src = `https://www.youtube-nocookie.com/embed/${b.dataset.yt}?autoplay=1&mute=1&controls=0&start=${b.dataset.start}&playsinline=1&enablejsapi=1&origin=${location.origin}`;
-      f.allow = 'autoplay; encrypted-media';
-      f.tabIndex = -1;
-      const knock = setInterval(() => f.contentWindow?.postMessage('{"event":"listening","id":1,"channel":"widget"}', '*'), 250);
-      addEventListener('message', e => {
-        if (e.source !== f.contentWindow) return;
-        if (/"event":"onReady"/.test(e.data)) { clearInterval(knock); tubes.push(f); run(); }
-        if (/"playerState":1\b/.test(e.data)) { tell(f, 'unloadModule', 'captions'); f.classList.add('on'); }
-        if (/"playerState":[02]\b/.test(e.data)) f.classList.remove('on');
-      });
-      b.append(f);
+  const waiting = [...document.querySelectorAll('[data-yt]')], running = [];
+  let close = false, busy = false;
+  const load = b => {
+    busy = true;
+    const f = document.createElement('iframe');
+    f.src = `https://www.youtube-nocookie.com/embed/${b.dataset.yt}?autoplay=1&mute=1&controls=0&start=${b.dataset.start}&playsinline=1&enablejsapi=1&origin=${location.origin}`;
+    f.allow = 'autoplay; encrypted-media';
+    f.tabIndex = -1;
+    const tell = (func, ...args) => f.contentWindow.postMessage(JSON.stringify({ event: 'command', func, args, id: 1, channel: 'widget' }), '*');
+    const knock = setInterval(() => f.contentWindow?.postMessage('{"event":"listening","id":1,"channel":"widget"}', '*'), 250);
+    const next = () => { busy = false; tubes(); };
+    const late = setTimeout(next, 8000); // YouTube is blocked or down, carry on without it
+    let state, clean;
+    addEventListener('message', e => {
+      if (e.source !== f.contentWindow) return;
+      if (/"event":"onReady"/.test(e.data)) clearInterval(knock);
+      const now = /"playerState":(-?\d)/.exec(e.data)?.[1];
+      if (!now || now === state) return;
+      state = now;
+      clearTimeout(clean);
+      if (now === '1') {
+        clean = setTimeout(() => f.classList.add('on'), 3500); // by now its buttons are gone
+        tell('unloadModule', 'captions'); // they come back after every pause
+        if (running.includes(tell)) return;
+        running.push(tell); // it takes orders from here. A command any earlier breaks the player
+        clearTimeout(late);
+        next();
+      } else if (now !== '3') f.classList.remove('on');
     });
+    b.append(f);
   };
+  tubes = () => {
+    const go = close && !over && !player.open;
+    running.forEach(tell => tell(go ? 'playVideo' : 'pauseVideo'));
+    if (go && !busy && !scrolling && ready && waiting.length) load(waiting.shift());
+  };
+  new IntersectionObserver(([e]) => { close = e.isIntersecting; tubes(); }).observe($('#long'));
 }
 
 /* ---------- arrows move a row by one card ---------- */
@@ -64,10 +78,21 @@ document.querySelectorAll('.strip').forEach(box => {
   nav.className = 'arrows';
   nav.innerHTML = '<button aria-label="Back">←</button><button aria-label="Next">→</button>';
   const [back, next] = nav.children;
+  let goal = null; // where it's sliding to. A second click carries on from there
   const by = d => {
-    const at = [...box.children].map(c => c.offsetLeft - box.children[0].offsetLeft);
-    const to = d > 0 ? at.find(x => x > box.scrollLeft + 5) : at.findLast(x => x < box.scrollLeft - 5);
-    box.scrollTo({ left: to ?? 0, behavior: still ? 'auto' : 'smooth' });
+    const at = [...box.children].map(c => c.offsetLeft - box.children[0].offsetLeft), from = box.scrollLeft, now = goal ?? from, start = performance.now();
+    const to = goal = Math.min((d > 0 ? at.find(x => x > now + 5) : at.findLast(x => x < now - 5)) ?? now, box.scrollWidth - box.clientWidth);
+    box.style.scrollSnapType = 'none'; // or it snaps on every step
+    // by hand, because Chrome won't slide it when "Animation effects" is off in Windows
+    const step = t => {
+      if (goal !== to) return;
+      const k = Math.min(Math.max((t - start) / 450, 0), 1);
+      box.scrollLeft = from + (to - from) * (1 - (1 - k) ** 3);
+      if (k < 1) return requestAnimationFrame(step);
+      goal = null;
+      box.style.scrollSnapType = '';
+    };
+    requestAnimationFrame(step);
   };
   back.onclick = () => by(-1);
   next.onclick = () => by(1);
@@ -86,37 +111,39 @@ const near = new IntersectionObserver(es => es.forEach(e => {
 }), { rootMargin: '100% 0px' });
 document.querySelectorAll('main > section').forEach(s => near.observe(s));
 
-/* ---------- only what's on screen plays, three at most, once the words and pictures are in.
-   In the opening, the cards round the back wait their turn.
+/* ---------- what plays: the front card in the opening, and below it the clip under the mouse. On a phone, whatever is
+   on screen, three at most. Two or more at once halve how smoothly everything moves on a fast screen.
    Starting a video stops the page for a moment, so nothing starts until you've stopped scrolling ---------- */
-const hover = v => mouse && v.closest('[data-hover]'), all = [...document.querySelectorAll('main video')], loops = all.filter(v => !hover(v)), seen = new Map();
-let scrolling = 0;
-addEventListener('scroll', () => {
-  clearTimeout(scrolling);
-  scrolling = setTimeout(() => { scrolling = 0; playback(); }, 120);
-}, { passive: true });
-let over; // the one under the mouse always gets to play
+const hover = v => mouse && v.closest('[data-hover]'), all = [...document.querySelectorAll('main video')], seen = new Map();
+let over; // the clip under the mouse
 let ready = false;
 const begin = () => { ready = true; playback(); };
 addEventListener('load', begin);
 setTimeout(begin, 4000); // so one stuck picture can't hold up the videos
+let scrolling = 0;
+addEventListener('scroll', () => {
+  clearTimeout(scrolling);
+  scrolling = setTimeout(() => { scrolling = 0; playback(); }, 300); // shorter than this and a slow mouse wheel counts as stopped between notches
+}, { passive: true });
 function playback() {
+  tubes();
   const middle = v => { const r = v.getBoundingClientRect(); return Math.abs(r.top + r.height / 2 - innerHeight / 2); };
-  const live = player.open || !ready ? [] : loops.filter(v => seen.get(v) >= .5 && Math.abs(v.dataset.at ?? 0) < 2).sort((a, b) => (b === over) - (a === over) || middle(a) - middle(b)).slice(0, 3);
-  loops.forEach(v => { if (!live.includes(v)) v.pause(); else if (v.paused && !scrolling) v.play().catch(() => {}); });
-  // the ones that wait for a hover get ready, so they move as soon as the mouse lands
-  if (ready && !scrolling) all.forEach(v => { if (hover(v) && seen.get(v) >= .5) v.preload = 'auto'; });
+  const wanted = v => hover(v) ? v === over : seen.get(v) >= .5 && !+(v.dataset.at ?? 0);
+  const live = player.open || !ready ? [] : all.filter(wanted).sort((a, b) => middle(a) - middle(b)).slice(0, 3);
+  all.forEach(v => {
+    if (live.includes(v)) { if (v.paused && !scrolling) v.play().catch(() => {}); return; }
+    v.pause();
+    if (hover(v) && v.currentTime) v.currentTime = 0; // back to its thumbnail
+  });
+  // get the next ones ready, so a hover or a turn starts right away
+  if (ready && !scrolling) all.forEach(v => { if ((hover(v) || v.dataset.at) && seen.get(v) >= .5) v.preload = 'auto'; });
 }
 const watch = new IntersectionObserver(es => { es.forEach(e => seen.set(e.target, e.intersectionRatio)); playback(); }, { threshold: [0, .25, .5, .75, 1] });
 all.forEach(v => watch.observe(v));
-loops.forEach(v => {
-  (v.closest('.strip > *') || v).addEventListener('mouseenter', () => { over = v; playback(); });
-});
 
 if (mouse) document.querySelectorAll('[data-hover]').forEach(card => {
-  const v = card.querySelector('video');
-  card.onmouseenter = () => v.play().catch(() => {});
-  card.onmouseleave = () => { v.pause(); v.currentTime = 0; };
+  card.onmouseenter = () => { over = card.querySelector('video'); playback(); };
+  card.onmouseleave = () => { over = null; playback(); };
 });
 
 player.querySelector('button').onclick = () => player.close();
